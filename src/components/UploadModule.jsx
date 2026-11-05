@@ -152,6 +152,7 @@ export default function UploadModule({ currentUser, onUploadSuccess, onCancel })
         description: formData.description || `Study material shared for ${formData.subject} (${formData.semester}).`,
         imageUrl: imageUrl,
         pdfUrl: pdfUrl,
+        uploadedFile: attachedFile?.rawFile || null,
         downloads: 0,
         rating: 5.0,
         ratingCount: 1,

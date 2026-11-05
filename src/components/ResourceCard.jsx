@@ -12,7 +12,8 @@ import {
   ShieldAlert,
   ThumbsUp,
   Award,
-  Send
+  Send,
+  Trash2
 } from 'lucide-react';
 
 export default function ResourceCard({ 
@@ -22,6 +23,7 @@ export default function ResourceCard({
   onReport, 
   onDownload, 
   onView,
+  onDelete,
   isTopRanked 
 }) {
   const [showRatingModal, setShowRatingModal] = useState(false);
@@ -397,6 +399,18 @@ export default function ResourceCard({
           >
             <Flag size={15} />
           </button>
+
+          {currentUser?.role === 'admin' && (
+            <button
+              onClick={() => onDelete(resource.id)}
+              className="btn btn-ghost"
+              style={{ padding: '8px 10px', color: '#ef4444' }}
+              title="Delete this resource (administrator only)"
+              aria-label={`Delete ${resource.title}`}
+            >
+              <Trash2 size={15} />
+            </button>
+          )}
         </div>
 
         {/* Inline Student Reviews accordion */}

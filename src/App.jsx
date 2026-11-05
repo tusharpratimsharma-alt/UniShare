@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { 
   GraduationCap, 
   Upload, 
@@ -16,7 +16,8 @@ import {
   Sparkles,
   Layers,
   ChevronDown,
-  Info
+  Info,
+  EllipsisVertical
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
@@ -30,13 +31,47 @@ import AuthModal from './components/AuthModal';
 import AdminDashboard from './components/AdminDashboard';
 import InitialPublicDashboard from './components/InitialPublicDashboard';
 import ThemeSwitcher from './components/ThemeSwitcher';
+import { loadStoredResources, saveStoredResources } from './resourceStorage';
 
 export default function App() {
   // State: resources
   const [resources, setResources] = useState(initialResources);
+  const [resourcesLoaded, setResourcesLoaded] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    loadStoredResources()
+      .then(storedResources => {
+        if (cancelled) return;
+        const defaultsById = new Map(initialResources.map(resource => [resource.id, resource]));
+        const customResources = storedResources.filter(resource => !defaultsById.has(resource.id));
+        let deletedIds = [];
+        try {
+          deletedIds = JSON.parse(localStorage.getItem('unishare-deleted-resource-ids') || '[]');
+        } catch {
+          deletedIds = [];
+        }
+        const mergedResources = [
+          ...customResources,
+          ...initialResources.filter(resource => !deletedIds.includes(resource.id))
+        ];
+        setResources(mergedResources);
+        setResourcesLoaded(true);
+      })
+      .catch(() => setResourcesLoaded(true));
+    return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
+    if (!resourcesLoaded) return;
+    const defaultIds = new Set(initialResources.map(resource => resource.id));
+    const customResources = resources.filter(resource => !defaultIds.has(resource.id));
+    saveStoredResources(customResources).catch(() => {});
+  }, [resources, resourcesLoaded]);
   
   // Navigation: 'dashboard' | 'browse' | 'upload' | 'admin'
   const [currentView, setCurrentView] = useState('dashboard');
+  const [isNavbarMenuOpen, setIsNavbarMenuOpen] = useState(false);
   
   // Authentication state — starts as null by default so user must log in or sign up
   const [currentUser, setCurrentUser] = useState(null);
@@ -46,7 +81,18 @@ export default function App() {
   const [authPrompt, setAuthPrompt] = useState(null);
 
   const [viewingResourceId, setViewingResourceId] = useState(null);
-  const viewingResource = viewingResourceId ? (resources.find(r => r.id === viewingResourceId) || null) : null;
+  const viewingResource = useMemo(() => {
+    const resource = viewingResourceId ? resources.find(r => r.id === viewingResourceId) : null;
+    if (!resource?.uploadedFile) return resource;
+
+    const uploadedUrl = URL.createObjectURL(resource.uploadedFile);
+    const isImage = ['png', 'jpg', 'jpeg'].includes(resource.fileType);
+    return {
+      ...resource,
+      imageUrl: isImage ? uploadedUrl : resource.imageUrl,
+      pdfUrl: resource.fileType === 'pdf' ? uploadedUrl : resource.pdfUrl
+    };
+  }, [resources, viewingResourceId]);
   
   // Toast notifications
   const [toastMessage, setToastMessage] = useState(null);
@@ -127,6 +173,32 @@ export default function App() {
     });
   }, [resources, searchTerm, filters]);
 
+  // Category counts follow all active filters except the resource-type bar selection.
+  // This makes the All, Notes, PYQs, and other badges act as live facets.
+  const resourceTypeCounts = useMemo(() => {
+    const matchesOtherFilters = resources.filter(res => {
+      if (res.reported) return false;
+
+      const searchMatch = !searchTerm.trim() || (
+        res.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        res.subject.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (res.description || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (res.tags && res.tags.some(t => t.toLowerCase().includes(searchTerm.toLowerCase())))
+      );
+      const deptMatch = filters.department === 'All' || res.department === filters.department;
+      const semMatch = filters.semester === 'All' || res.semester === filters.semester;
+      const subjMatch = !filters.subject.trim() || res.subject.toLowerCase().includes(filters.subject.toLowerCase());
+
+      return searchMatch && deptMatch && semMatch && subjMatch;
+    });
+
+    const counts = { All: matchesOtherFilters.length };
+    RESOURCE_TYPES.forEach(type => {
+      counts[type] = matchesOtherFilters.filter(res => res.resourceType === type).length;
+    });
+    return counts;
+  }, [resources, searchTerm, filters.department, filters.semester, filters.subject]);
+
   // Top resources for hero highlighting
   const topRankedResources = useMemo(() => {
     return [...resources]
@@ -183,8 +255,18 @@ export default function App() {
   };
 
   const handleDeleteResource = (resourceId) => {
+    if (!currentUser || currentUser.role !== 'admin') {
+      showToast('Administrator credentials required to delete resources.', 'warning');
+      return;
+    }
     if (window.confirm('Are you sure you want to permanently delete this resource from the repository?')) {
       setResources(prev => prev.filter(r => r.id !== resourceId));
+      try {
+        const deletedIds = JSON.parse(localStorage.getItem('unishare-deleted-resource-ids') || '[]');
+        if (!deletedIds.includes(resourceId)) {
+          localStorage.setItem('unishare-deleted-resource-ids', JSON.stringify([...deletedIds, resourceId]));
+        }
+      } catch {}
       showToast('Resource removed from university repository.', 'warning');
     }
   };
@@ -273,6 +355,19 @@ export default function App() {
       }
       return res;
     }));
+
+    if (resource.uploadedFile instanceof Blob) {
+      const uploadedUrl = URL.createObjectURL(resource.uploadedFile);
+      const link = document.createElement('a');
+      link.href = uploadedUrl;
+      link.download = resource.fileName || 'study_resource';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(uploadedUrl), 1000);
+      showToast(`Downloaded "${resource.fileName}" successfully!`, 'success');
+      return;
+    }
 
     if (resource.resourceType === 'Video Links' && resource.fileName.startsWith('http')) {
       window.open(resource.fileName, '_blank');
@@ -404,6 +499,59 @@ ${divider}
         padding: '14px 28px'
       }}>
         <div style={{ maxWidth: '1280px', margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          {/* Three-dot navigation menu at top left */}
+          <nav style={{ position: 'relative' }} aria-label="Main navigation">
+            <button
+              type="button"
+              onClick={() => setIsNavbarMenuOpen(open => !open)}
+              className="btn btn-secondary"
+              aria-label="Open navigation menu"
+              aria-expanded={isNavbarMenuOpen}
+              title="Navigation menu"
+              style={{ padding: '9px 11px', borderRadius: '10px' }}
+            >
+              <EllipsisVertical size={20} />
+            </button>
+
+            {isNavbarMenuOpen && (
+              <div style={{
+                position: 'absolute',
+                top: 'calc(100% + 10px)',
+                left: 0,
+                width: '220px',
+                padding: '8px',
+                borderRadius: '14px',
+                border: '1px solid var(--border-subtle)',
+                background: 'rgba(11, 15, 25, 0.98)',
+                boxShadow: '0 18px 45px rgba(0, 0, 0, 0.45)',
+                backdropFilter: 'blur(16px)',
+                zIndex: 100,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '5px'
+              }}>
+                <button type="button" onClick={() => { setCurrentView('dashboard'); setIsNavbarMenuOpen(false); }} className="btn btn-ghost" style={{ justifyContent: 'flex-start', background: currentView === 'dashboard' ? 'rgba(99, 102, 241, 0.15)' : 'transparent' }}>
+                  <GraduationCap size={16} /> Dashboard
+                </button>
+                <button type="button" onClick={() => { setCurrentView('browse'); setIsNavbarMenuOpen(false); }} className="btn btn-ghost" style={{ justifyContent: 'flex-start', background: currentView === 'browse' ? 'rgba(99, 102, 241, 0.15)' : 'transparent' }}>
+                  <BookMarked size={16} /> Browse ({resources.filter(r => !r.reported).length})
+                </button>
+                <button type="button" onClick={() => { handleUploadNav(); setIsNavbarMenuOpen(false); }} className="btn btn-primary" style={{ justifyContent: 'flex-start' }}>
+                  <Upload size={16} /> Upload Resource
+                </button>
+                {currentUser?.role === 'admin' && (
+                  <button type="button" onClick={() => { setCurrentView('admin'); setIsNavbarMenuOpen(false); }} className="btn" style={{ justifyContent: 'flex-start', background: currentView === 'admin' ? '#ef4444' : 'rgba(239, 68, 68, 0.15)', borderColor: '#ef4444', color: currentView === 'admin' ? '#fff' : '#f87171' }}>
+                    <ShieldCheck size={16} /> Admin Console
+                    {resources.filter(r => r.reported).length > 0 && (
+                      <span style={{ marginLeft: 'auto', padding: '2px 6px', borderRadius: '10px', background: '#fff', color: '#ef4444', fontSize: '0.7rem', fontWeight: 800 }}>{resources.filter(r => r.reported).length}</span>
+                    )}
+                  </button>
+                )}
+              </div>
+            )}
+          </nav>
+
           {/* Logo */}
           <div 
             onClick={() => setCurrentView('dashboard')}
@@ -431,71 +579,7 @@ ${divider}
               </div>
             </div>
           </div>
-
-          {/* Center Navigation Links */}
-          <nav style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-            <button 
-              onClick={() => setCurrentView('dashboard')}
-              className={`btn ${currentView === 'dashboard' ? 'btn-secondary' : 'btn-ghost'}`}
-              style={{
-                background: currentView === 'dashboard' ? 'rgba(99, 102, 241, 0.15)' : 'transparent',
-                borderColor: currentView === 'dashboard' ? 'rgba(99, 102, 241, 0.4)' : 'transparent'
-              }}
-            >
-              Dashboard
-            </button>
-
-            <button 
-              onClick={() => setCurrentView('browse')}
-              className={`btn ${currentView === 'browse' ? 'btn-secondary' : 'btn-ghost'}`}
-              style={{
-                background: currentView === 'browse' ? 'rgba(99, 102, 241, 0.15)' : 'transparent',
-                borderColor: currentView === 'browse' ? 'rgba(99, 102, 241, 0.4)' : 'transparent'
-              }}
-            >
-              Browse Repository ({resources.filter(r => !r.reported).length})
-            </button>
-
-            <button 
-              onClick={handleUploadNav}
-              className="btn btn-primary"
-              style={{ padding: '8px 16px' }}
-            >
-              <Upload size={16} /> Upload Resource
-            </button>
-
-            {/* Admin Console Navigation Item - Only shows if logged in as Admin */}
-            {currentUser?.role === 'admin' && (
-              <button 
-                onClick={() => setCurrentView('admin')}
-                className="btn"
-                style={{
-                  background: currentView === 'admin' ? '#ef4444' : 'rgba(239, 68, 68, 0.15)',
-                  borderColor: '#ef4444',
-                  color: currentView === 'admin' ? '#fff' : '#f87171',
-                  padding: '8px 16px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  fontWeight: 700
-                }}
-              >
-                <ShieldCheck size={16} /> Admin Console
-                {resources.filter(r => r.reported).length > 0 && (
-                  <span style={{
-                    padding: '2px 6px',
-                    borderRadius: '10px',
-                    background: '#fff',
-                    color: '#ef4444',
-                    fontSize: '0.7rem',
-                    fontWeight: 800
-                  }}>
-                    {resources.filter(r => r.reported).length}
-                  </span>
-                )}
-              </button>
-            )}
-          </nav>
+          </div>
 
           {/* User Profile / Auth Button */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -638,6 +722,7 @@ ${divider}
                       onReport={handleReport}
                       onDownload={handleDownload}
                       onView={handleView}
+                      onDelete={handleDeleteResource}
                       isTopRanked={true}
                     />
                   ))}
@@ -773,9 +858,7 @@ ${divider}
                 value: type
               }))].map(category => {
                 const isActive = filters.resourceType === category.value;
-                const count = category.value === 'All'
-                  ? resources.filter(res => !res.reported).length
-                  : resources.filter(res => !res.reported && res.resourceType === category.value).length;
+                const count = resourceTypeCounts[category.value] || 0;
 
                 return (
                   <button
@@ -861,6 +944,7 @@ ${divider}
                         onReport={handleReport}
                         onDownload={handleDownload}
                         onView={handleView}
+                        onDelete={handleDeleteResource}
                         isTopRanked={index === 0 && filters.sortBy === 'topRanked'}
                       />
                     ))}

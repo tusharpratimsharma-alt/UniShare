@@ -226,7 +226,7 @@ Exam Shortcut: If f(x) is EVEN, bn = 0 (Only cosine terms). If f(x) is ODD, a0 =
       semester: "Sem 4"
     },
     uploadDate: "2026-01-22",
-    fileName: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    fileName: "https://youtu.be/7jaa1rlW7Ak",
     fileSize: "Curated Playlist (18 Videos)",
     fileType: "link",
     tags: ["BJT Amplifiers", "Op-Amps", "Feedback Oscillators", "Frequency Response"],
