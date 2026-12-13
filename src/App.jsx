@@ -17,7 +17,8 @@ import {
   Layers,
   ChevronDown,
   Info,
-  EllipsisVertical
+  EllipsisVertical,
+  Bell
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
@@ -31,6 +32,7 @@ import AuthModal from './components/AuthModal';
 import AdminDashboard from './components/AdminDashboard';
 import InitialPublicDashboard from './components/InitialPublicDashboard';
 import ThemeSwitcher from './components/ThemeSwitcher';
+import NotificationsPage from './components/NotificationsPage';
 import { loadStoredResources, saveStoredResources } from './resourceStorage';
 
 export default function App() {
@@ -523,19 +525,23 @@ ${divider}
                 padding: '8px',
                 borderRadius: '14px',
                 border: '1px solid var(--border-subtle)',
-                background: 'rgba(11, 15, 25, 0.98)',
-                boxShadow: '0 18px 45px rgba(0, 0, 0, 0.45)',
+                background: 'var(--bg-glass)',
+                boxShadow: 'var(--shadow-lg)',
                 backdropFilter: 'blur(16px)',
                 zIndex: 100,
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '5px'
-              }}>
+              }} className="navigation-menu">
                 <button type="button" onClick={() => { setCurrentView('dashboard'); setIsNavbarMenuOpen(false); }} className="btn btn-ghost" style={{ justifyContent: 'flex-start', background: currentView === 'dashboard' ? 'rgba(99, 102, 241, 0.15)' : 'transparent' }}>
                   <GraduationCap size={16} /> Dashboard
                 </button>
                 <button type="button" onClick={() => { setCurrentView('browse'); setIsNavbarMenuOpen(false); }} className="btn btn-ghost" style={{ justifyContent: 'flex-start', background: currentView === 'browse' ? 'rgba(99, 102, 241, 0.15)' : 'transparent' }}>
                   <BookMarked size={16} /> Browse ({resources.filter(r => !r.reported).length})
+                </button>
+                <button type="button" onClick={() => { setCurrentView('notifications'); setIsNavbarMenuOpen(false); }} className="btn btn-ghost" style={{ justifyContent: 'flex-start', background: currentView === 'notifications' ? 'rgba(99, 102, 241, 0.15)' : 'transparent' }}>
+                  <Bell size={16} /> Notifications
+                  <span style={{ marginLeft: 'auto', minWidth: '18px', height: '18px', borderRadius: '50%', background: '#ef4444', color: '#fff', fontSize: '0.68rem', fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>2</span>
                 </button>
                 <button type="button" onClick={() => { handleUploadNav(); setIsNavbarMenuOpen(false); }} className="btn btn-primary" style={{ justifyContent: 'flex-start' }}>
                   <Upload size={16} /> Upload Resource
@@ -555,6 +561,7 @@ ${divider}
           {/* Logo */}
           <div 
             onClick={() => setCurrentView('dashboard')}
+            className="brand-lockup"
             style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}
           >
             <div style={{
@@ -571,10 +578,10 @@ ${divider}
               <GraduationCap size={24} />
             </div>
             <div>
-              <span style={{ fontSize: '1.3rem', fontWeight: 800, letterSpacing: '-0.02em', color: '#fff' }}>
-                Uni<span style={{ color: '#818cf8' }}>Share</span>
+              <span className="brand-name" style={{ fontSize: '1.3rem', fontWeight: 800, letterSpacing: '-0.02em', color: '#fff' }}>
+                Uni<span className="brand-accent" style={{ color: '#818cf8' }}>Share</span>
               </span>
-              <div style={{ fontSize: '0.68rem', color: '#94a3b8', letterSpacing: '0.04em', textTransform: 'uppercase', marginTop: '-2px' }}>
+              <div className="brand-caption" style={{ fontSize: '0.68rem', color: '#94a3b8', letterSpacing: '0.04em', textTransform: 'uppercase', marginTop: '-2px' }}>
                 Campus Peer Repository
               </div>
             </div>
@@ -619,6 +626,7 @@ ${divider}
                 <button 
                   onClick={handleAdminNav}
                   className="btn btn-ghost"
+                  data-role="admin-portal"
                   style={{
                     color: '#f87171',
                     border: '1px solid rgba(239, 68, 68, 0.35)',
@@ -708,11 +716,7 @@ ${divider}
                   </button>
                 </div>
 
-                <div style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fill, minmax(350px, 1fr))',
-                  gap: '20px'
-                }}>
+                <div className="resource-grid" style={{ display: 'grid' }}>
                   {topRankedResources.map(res => (
                     <ResourceCard 
                       key={res.id}
@@ -779,9 +783,9 @@ ${divider}
 
         {/* VIEW 3: BROWSE & FILTER REPOSITORY */}
         {currentView === 'browse' && (
-          <div>
+          <div className="browse-view">
             {/* Top Search Bar & Action Header */}
-            <div style={{
+            <div className="repository-search-header" style={{
               background: 'linear-gradient(135deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.8) 100%)',
               padding: '24px',
               borderRadius: 'var(--radius-lg)',
@@ -844,7 +848,7 @@ ${divider}
             </div>
 
             {/* Browse by resource type */}
-            <div style={{
+            <div className="resource-type-tabs" style={{
               display: 'flex',
               flexWrap: 'wrap',
               gap: '10px',
@@ -881,7 +885,7 @@ ${divider}
             </div>
 
             {/* Layout: Sidebar + Grid */}
-            <div style={{
+            <div className="browse-layout" style={{
               display: 'grid',
               gridTemplateColumns: 'minmax(260px, 300px) 1fr',
               gap: '24px',
@@ -930,11 +934,7 @@ ${divider}
 
                 {/* Resource Cards Grid */}
                 {filteredResources.length > 0 ? (
-                  <div style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
-                    gap: '20px'
-                  }}>
+                  <div className="resource-grid" style={{ display: 'grid' }}>
                     {filteredResources.map((res, index) => (
                       <ResourceCard 
                         key={res.id}
@@ -983,7 +983,10 @@ ${divider}
           </div>
         )}
 
-        {/* VIEW 4: ADMIN DASHBOARD */}
+        {/* VIEW 4: NOTIFICATIONS */}
+        {currentView === 'notifications' && <NotificationsPage />}
+
+        {/* VIEW 7: ADMIN DASHBOARD */}
         {currentView === 'admin' && (
           <AdminDashboard 
             resources={resources}
@@ -1014,7 +1017,7 @@ ${divider}
         <div style={{ maxWidth: '1280px', margin: '0 auto', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <GraduationCap size={18} color="#818cf8" />
-            <span style={{ color: '#e2e8f0', fontWeight: 600 }}>UniShare Platform</span>
+            <span className="footer-brand" style={{ color: '#e2e8f0', fontWeight: 600 }}>UniShare Platform</span>
             <span>— Peer-to-Peer Academic Resource Repository</span>
           </div>
 

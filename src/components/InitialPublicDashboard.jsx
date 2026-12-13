@@ -56,36 +56,14 @@ export default function InitialPublicDashboard({
       {/* 1. HERO SECTION */}
       <section className="hero-banner" style={{
         position: 'relative',
-        borderRadius: 'var(--radius-xl)',
-        background: 'linear-gradient(135deg, rgba(30, 27, 75, 0.95) 0%, rgba(15, 23, 42, 0.98) 100%)',
-        border: '1px solid rgba(99, 102, 241, 0.3)',
-        padding: '56px 40px',
+        borderRadius: '16px',
+        background: '#111827',
+        border: '1px solid rgba(148, 163, 184, 0.14)',
+        padding: '48px 44px',
         overflow: 'hidden',
-        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.7)',
+        boxShadow: 'none',
         marginBottom: '48px'
       }}>
-        {/* Ambient Glows */}
-        <div style={{
-          position: 'absolute',
-          top: '-20%',
-          right: '-5%',
-          width: '500px',
-          height: '500px',
-          borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(99, 102, 241, 0.22) 0%, transparent 70%)',
-          pointerEvents: 'none'
-        }} />
-        <div style={{
-          position: 'absolute',
-          bottom: '-25%',
-          left: '10%',
-          width: '450px',
-          height: '450px',
-          borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(6, 182, 212, 0.16) 0%, transparent 70%)',
-          pointerEvents: 'none'
-        }} />
-
         <div style={{ position: 'relative', zIndex: 2, maxWidth: '860px' }}>
           {/* Badge */}
           <div style={{
@@ -100,7 +78,7 @@ export default function InitialPublicDashboard({
           }}>
             <Sparkles size={16} color="#818cf8" />
             <span style={{ fontSize: '0.82rem', color: '#c7d2fe', fontWeight: 600, letterSpacing: '0.02em' }}>
-              University Peer Academic Repository • Verified Campus Study Network
+              Student-led study resources
             </span>
           </div>
 
@@ -113,11 +91,7 @@ export default function InitialPublicDashboard({
             letterSpacing: '-0.03em',
             marginBottom: '18px'
           }}>
-            Stop Chasing Classmates for Notes. Access <span style={{
-              background: 'linear-gradient(135deg, #818cf8, #38bdf8)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent'
-            }}>University-Verified</span> Study Materials.
+            Find the right study material, without the group chat scramble
           </h1>
 
           {/* Subtitle */}
@@ -128,7 +102,7 @@ export default function InitialPublicDashboard({
             marginBottom: '32px',
             maxWidth: '750px'
           }}>
-            UniShare connects university students across engineering and science departments. Discover high-yield handwritten revision notes, solved PYQ question banks, official syllabus blueprints, and mock papers — or contribute your own to build campus reputation.
+            Browse notes, previous year papers, syllabi and mock tests shared by students across your department.
           </p>
 
           {/* Action CTAs */}

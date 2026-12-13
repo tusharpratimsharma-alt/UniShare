@@ -26,12 +26,12 @@ export default function DashboardHero({
       {/* Top Banner */}
       <div className="hero-banner" style={{
         position: 'relative',
-        borderRadius: 'var(--radius-xl)',
-        background: 'linear-gradient(135deg, rgba(30, 27, 75, 0.9) 0%, rgba(15, 23, 42, 0.95) 100%)',
-        border: '1px solid rgba(99, 102, 241, 0.25)',
-        padding: '48px 36px',
+        borderRadius: '16px',
+        background: '#111827',
+        border: '1px solid rgba(148, 163, 184, 0.14)',
+        padding: '40px 36px',
         overflow: 'hidden',
-        boxShadow: 'var(--shadow-lg)'
+        boxShadow: 'none'
       }}>
         {/* Ambient background decoration */}
         <div style={{
@@ -117,7 +117,7 @@ export default function DashboardHero({
           {/* Path 1: Browse Repository */}
           <div 
             onClick={() => onNavigate('browse')}
-            className="glass-card"
+            className="glass-card dashboard-action-card"
             style={{
               padding: '28px',
               cursor: 'pointer',
@@ -166,7 +166,7 @@ export default function DashboardHero({
                 onNavigate('upload');
               }
             }}
-            className="glass-card"
+            className="glass-card dashboard-action-card"
             style={{
               padding: '28px',
               cursor: 'pointer',
