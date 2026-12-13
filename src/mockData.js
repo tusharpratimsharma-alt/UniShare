@@ -461,6 +461,126 @@ Decomposition into BCNF: R1(B, D) and R2(A, B, C, E). Lossless and verified.`
         }
       ]
     }
+  },
+  {
+    id: "res-7",
+    title: "Waves and Oscillations - Physics Notes",
+    department: "Computer Science & Engineering",
+    semester: "Semester 1",
+    subject: "Physics",
+    academicYear: "2026-2027",
+    resourceType: "Notes",
+    author: {
+      name: "Student Contributor",
+      rollNo: "N/A",
+      department: "Computer Science & Engineering",
+      semester: "Semester 1"
+    },
+    uploadDate: "2026-12-13",
+    fileName: "Oscillation and Waves.pdf",
+    fileSize: "797 KB",
+    fileType: "pdf",
+    fileUrl: "/resources/oscillation-and-waves.pdf",
+    pdfUrl: "/resources/oscillation-and-waves.pdf",
+    tags: ["Physics", "Waves", "Oscillations", "B.Tech", "Semester 1", "CSE"],
+    description: "Physics notes on waves and oscillations for B.Tech first-semester Computer Science and Engineering students.",
+    downloads: 0,
+    rating: 0,
+    ratingCount: 0,
+    isTopRanked: false,
+    ratings: [],
+    reported: false,
+    contentPreview: {
+      totalPages: "PDF document",
+      readTime: "PDF notes",
+      sections: [
+        {
+          heading: "Waves and Oscillations",
+          summary: "Physics notes for B.Tech Semester 1, Computer Science and Engineering.",
+          content: "Open the attached PDF to read the complete notes."
+        }
+      ]
+    }
+  },
+  {
+    id: "res-8",
+    title: "Sequence and Series - Mathematics I Notes",
+    department: "Computer Science & Engineering",
+    semester: "Semester 1",
+    subject: "Mathematics I",
+    academicYear: "2026-2027",
+    resourceType: "Notes",
+    author: {
+      name: "Student Contributor",
+      rollNo: "N/A",
+      department: "Computer Science & Engineering",
+      semester: "Semester 1"
+    },
+    uploadDate: "2026-12-13",
+    fileName: "Sequence and Series.pdf",
+    fileSize: "659 KB",
+    fileType: "pdf",
+    fileUrl: "/resources/sequence-and-series.pdf",
+    pdfUrl: "/resources/sequence-and-series.pdf",
+    tags: ["Mathematics", "Sequence", "Series", "B.Tech", "Semester 1", "CSE"],
+    description: "Mathematics I notes on sequences and series for B.Tech first-semester Computer Science and Engineering students.",
+    downloads: 0,
+    rating: 0,
+    ratingCount: 0,
+    isTopRanked: false,
+    ratings: [],
+    reported: false,
+    contentPreview: {
+      totalPages: "PDF document",
+      readTime: "PDF notes",
+      sections: [
+        {
+          heading: "Sequences and Series",
+          summary: "Mathematics I notes for B.Tech Semester 1, Computer Science and Engineering.",
+          content: "Open the attached PDF to read the complete notes."
+        }
+      ]
+    }
+  },
+  {
+    id: "res-9",
+    title: "Biomolecules - Biology Notes",
+    department: "Computer Science & Engineering",
+    semester: "Semester 1",
+    subject: "Biology",
+    academicYear: "2026-2027",
+    resourceType: "Notes",
+    author: {
+      name: "Student Contributor",
+      rollNo: "N/A",
+      department: "Computer Science & Engineering",
+      semester: "Semester 1"
+    },
+    uploadDate: "2026-12-13",
+    fileName: "Module 4 Biomolecules SoE.pdf",
+    fileSize: "4.9 MB",
+    fileType: "pdf",
+    fileUrl: "/resources/biomolecules.pdf",
+    pdfUrl: "/resources/biomolecules.pdf",
+    tags: ["Biology", "Biomolecules", "B.Tech", "Semester 1", "CSE"],
+    description: "First-semester Biology notes on biomolecules for B.Tech Computer Science and Engineering students.",
+    downloads: 0,
+    rating: 0,
+    ratingCount: 0,
+    isTopRanked: false,
+    ratings: [],
+    reported: false,
+    contentPreview: {
+      totalPages: "PDF document",
+      readTime: "PDF notes",
+      sections: [
+        {
+          heading: "Biomolecules",
+          summary: "Biology notes for B.Tech Semester 1, Computer Science and Engineering.",
+          content: "Open the attached PDF to read the complete notes."
+        }
+      ]
+    }
   }
 ];
 

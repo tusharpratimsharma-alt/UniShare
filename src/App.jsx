@@ -33,43 +33,80 @@ import AdminDashboard from './components/AdminDashboard';
 import InitialPublicDashboard from './components/InitialPublicDashboard';
 import ThemeSwitcher from './components/ThemeSwitcher';
 import NotificationsPage from './components/NotificationsPage';
-import { loadStoredResources, saveStoredResources } from './resourceStorage';
+import {
+  deleteStoredResource,
+  loadLegacyStoredResources,
+  migrateLegacyResources,
+  subscribeToStoredResources,
+  updateStoredResource
+} from './resourceStorage';
 
 export default function App() {
   // State: resources
   const [resources, setResources] = useState(initialResources);
-  const [resourcesLoaded, setResourcesLoaded] = useState(false);
+  const [toastMessage, setToastMessage] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
-    loadStoredResources()
-      .then(storedResources => {
+    let unsubscribe;
+    const defaultIds = initialResources.map(resource => resource.id);
+
+    const startResourceSync = async () => {
+      try {
+        const localResources = await loadLegacyStoredResources();
         if (cancelled) return;
-        const defaultsById = new Map(initialResources.map(resource => [resource.id, resource]));
-        const customResources = storedResources.filter(resource => !defaultsById.has(resource.id));
+        const defaultIdSet = new Set(defaultIds);
         let deletedIds = [];
         try {
           deletedIds = JSON.parse(localStorage.getItem('unishare-deleted-resource-ids') || '[]');
-        } catch {
-          deletedIds = [];
+        } catch (error) {
+          throw new Error(`Could not read the previous local resource list: ${error.message}`);
         }
-        const mergedResources = [
-          ...customResources,
-          ...initialResources.filter(resource => !deletedIds.includes(resource.id))
-        ];
-        setResources(mergedResources);
-        setResourcesLoaded(true);
-      })
-      .catch(() => setResourcesLoaded(true));
-    return () => { cancelled = true; };
-  }, []);
+        const defaultResources = initialResources.filter(resource => !deletedIds.includes(resource.id));
+        setResources([
+          ...localResources.filter(resource => !defaultIdSet.has(resource.id)),
+          ...defaultResources
+        ]);
 
-  useEffect(() => {
-    if (!resourcesLoaded) return;
-    const defaultIds = new Set(initialResources.map(resource => resource.id));
-    const customResources = resources.filter(resource => !defaultIds.has(resource.id));
-    saveStoredResources(customResources).catch(() => {});
-  }, [resources, resourcesLoaded]);
+        const stopListening = await subscribeToStoredResources(
+          cloudResources => {
+            if (!cancelled) {
+              setResources([
+                ...cloudResources,
+                ...defaultResources
+              ]);
+            }
+          },
+          error => {
+            if (!cancelled) {
+              setToastMessage({ msg: `Resource sync failed: ${error.message}`, type: 'warning' });
+            }
+          }
+        );
+        if (cancelled) stopListening();
+        else {
+          unsubscribe = stopListening;
+          try {
+            await migrateLegacyResources(localResources, defaultIds);
+          } catch (error) {
+            if (!cancelled) {
+              setToastMessage({ msg: `Could not migrate some local uploads: ${error.message}`, type: 'warning' });
+            }
+          }
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setToastMessage({ msg: `Resource sync failed: ${error.message}`, type: 'warning' });
+        }
+      }
+    };
+
+    startResourceSync();
+    return () => {
+      cancelled = true;
+      unsubscribe?.();
+    };
+  }, []);
   
   // Navigation: 'dashboard' | 'browse' | 'upload' | 'admin'
   const [currentView, setCurrentView] = useState('dashboard');
@@ -96,9 +133,6 @@ export default function App() {
     };
   }, [resources, viewingResourceId]);
   
-  // Toast notifications
-  const [toastMessage, setToastMessage] = useState(null);
-
   // Search & Filter State
   const [searchTerm, setSearchTerm] = useState('');
   const [filters, setFilters] = useState({
@@ -256,40 +290,46 @@ export default function App() {
     setCurrentView('admin');
   };
 
-  const handleDeleteResource = (resourceId) => {
+  const updateResource = (resourceId, updater) => {
+    const resource = resources.find(item => item.id === resourceId);
+    if (!resource) return;
+    const updatedResource = updater(resource);
+    setResources(previous => previous.map(item => item.id === resourceId ? updatedResource : item));
+    if (resource.cloudStored) {
+      updateStoredResource(updatedResource).catch(error => {
+        showToast(`Could not sync this resource update: ${error.message}`, 'warning');
+      });
+    }
+  };
+
+  const handleDeleteResource = async (resourceId) => {
     if (!currentUser || currentUser.role !== 'admin') {
       showToast('Administrator credentials required to delete resources.', 'warning');
       return;
     }
-    if (window.confirm('Are you sure you want to permanently delete this resource from the repository?')) {
-      setResources(prev => prev.filter(r => r.id !== resourceId));
-      try {
-        const deletedIds = JSON.parse(localStorage.getItem('unishare-deleted-resource-ids') || '[]');
-        if (!deletedIds.includes(resourceId)) {
-          localStorage.setItem('unishare-deleted-resource-ids', JSON.stringify([...deletedIds, resourceId]));
-        }
-      } catch {}
+    if (!window.confirm('Are you sure you want to permanently delete this resource from the repository?')) return;
+
+    try {
+      const resource = resources.find(item => item.id === resourceId);
+      if (resource?.cloudStored) await deleteStoredResource(resourceId);
+      setResources(previous => previous.filter(item => item.id !== resourceId));
+      const deletedIds = JSON.parse(localStorage.getItem('unishare-deleted-resource-ids') || '[]');
+      if (!deletedIds.includes(resourceId)) {
+        localStorage.setItem('unishare-deleted-resource-ids', JSON.stringify([...deletedIds, resourceId]));
+      }
       showToast('Resource removed from university repository.', 'warning');
+    } catch (error) {
+      showToast(`Could not delete the resource: ${error.message}`, 'warning');
     }
   };
 
   const handleClearReport = (resourceId) => {
-    setResources(prev => prev.map(r => {
-      if (r.id === resourceId) {
-        return { ...r, reported: false, reportReason: null };
-      }
-      return r;
-    }));
+    updateResource(resourceId, resource => ({ ...resource, reported: false, reportReason: null }));
     showToast('Report dismissed. Resource reinstated to repository.', 'success');
   };
 
   const handleToggleTopRanked = (resourceId) => {
-    setResources(prev => prev.map(r => {
-      if (r.id === resourceId) {
-        return { ...r, isTopRanked: !r.isTopRanked };
-      }
-      return r;
-    }));
+    updateResource(resourceId, resource => ({ ...resource, isTopRanked: !resource.isTopRanked }));
     showToast('Featured top-ranked status updated.', 'info');
   };
 
@@ -301,27 +341,24 @@ export default function App() {
       showToast('Please sign in to rate resources.', 'warning');
       return;
     }
-    setResources(prev => prev.map(res => {
-      if (res.id === resourceId) {
-        const newReview = {
-          id: `r-${Date.now()}`,
-          userName: currentUser?.name || 'Fellow Student',
-          rollNo: currentUser?.rollNo || 'STU001',
-          rating: ratingVal,
-          comment: comment || 'Rated resource.',
-          date: new Date().toISOString().split('T')[0]
-        };
-        const updatedRatings = [newReview, ...(res.ratings || [])];
-        const newAvg = updatedRatings.reduce((acc, curr) => acc + curr.rating, 0) / updatedRatings.length;
-        return {
-          ...res,
-          ratings: updatedRatings,
-          rating: parseFloat(newAvg.toFixed(1)),
-          ratingCount: updatedRatings.length
-        };
-      }
-      return res;
-    }));
+    updateResource(resourceId, resource => {
+      const newReview = {
+        id: `r-${Date.now()}`,
+        userName: currentUser?.name || 'Fellow Student',
+        rollNo: currentUser?.rollNo || 'STU001',
+        rating: ratingVal,
+        comment: comment || 'Rated resource.',
+        date: new Date().toISOString().split('T')[0]
+      };
+      const updatedRatings = [newReview, ...(resource.ratings || [])];
+      const newAvg = updatedRatings.reduce((acc, curr) => acc + curr.rating, 0) / updatedRatings.length;
+      return {
+        ...resource,
+        ratings: updatedRatings,
+        rating: parseFloat(newAvg.toFixed(1)),
+        ratingCount: updatedRatings.length
+      };
+    });
     showToast('Your rating and feedback have been shared with fellow students!', 'success');
   };
 
@@ -333,12 +370,7 @@ export default function App() {
       showToast('Please sign in to report resources.', 'warning');
       return;
     }
-    setResources(prev => prev.map(res => {
-      if (res.id === resourceId) {
-        return { ...res, reported: true, reportReason: reason };
-      }
-      return res;
-    }));
+    updateResource(resourceId, resource => ({ ...resource, reported: true, reportReason: reason }));
     showToast('Resource flagged. Sent to University Moderation Queue for instant review.', 'warning');
   };
 
@@ -351,12 +383,7 @@ export default function App() {
       return;
     }
 
-    setResources(prev => prev.map(res => {
-      if (res.id === resource.id) {
-        return { ...res, downloads: res.downloads + 1 };
-      }
-      return res;
-    }));
+    updateResource(resource.id, current => ({ ...current, downloads: current.downloads + 1 }));
 
     if (resource.uploadedFile instanceof Blob) {
       const uploadedUrl = URL.createObjectURL(resource.uploadedFile);
@@ -374,6 +401,19 @@ export default function App() {
     if (resource.resourceType === 'Video Links' && resource.fileName.startsWith('http')) {
       window.open(resource.fileName, '_blank');
       showToast(`Opening lecture playlist: ${resource.title}`, 'info');
+      return;
+    }
+
+    if (resource.fileUrl) {
+      const link = document.createElement('a');
+      link.href = resource.fileUrl;
+      link.download = resource.fileName || 'study_resource';
+      link.target = '_blank';
+      link.rel = 'noreferrer';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast(`Opening "${resource.fileName}" successfully!`, 'success');
       return;
     }
 

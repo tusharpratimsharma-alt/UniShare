@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { DEPARTMENTS, SEMESTERS, RESOURCE_TYPES, ACADEMIC_YEARS } from '../mockData';
+import { createStoredResource } from '../resourceStorage';
 
 export default function UploadModule({ currentUser, onUploadSuccess, onCancel }) {
   const [formData, setFormData] = useState({
@@ -90,7 +91,7 @@ export default function UploadModule({ currentUser, onUploadSuccess, onCancel })
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!formData.title.trim()) {
@@ -116,9 +117,7 @@ export default function UploadModule({ currentUser, onUploadSuccess, onCancel })
     }
 
     setIsSubmitting(true);
-
-    // Simulate virus scan, indexing, and server upload
-    setTimeout(() => {
+    try {
       const splitTags = formData.tags
         ? formData.tags.split(',').map(t => t.trim()).filter(Boolean)
         : [formData.subject, formData.resourceType];
@@ -126,12 +125,9 @@ export default function UploadModule({ currentUser, onUploadSuccess, onCancel })
       const IMAGE_EXTS = ['png', 'jpg', 'jpeg'];
       const isImage = attachedFile && IMAGE_EXTS.includes(attachedFile.type.toLowerCase());
       const isPdf = attachedFile && attachedFile.type.toLowerCase() === 'pdf';
-      // Create persistent object URLs so viewer and download work
-      const imageUrl = isImage ? URL.createObjectURL(attachedFile.rawFile) : null;
-      const pdfUrl = isPdf ? URL.createObjectURL(attachedFile.rawFile) : null;
 
       const newResource = {
-        id: `res-${Date.now()}`,
+        id: `res-${crypto.randomUUID()}`,
         title: formData.title,
         department: formData.department,
         semester: formData.semester,
@@ -150,8 +146,8 @@ export default function UploadModule({ currentUser, onUploadSuccess, onCancel })
         fileType: formData.resourceType === 'Video Links' ? 'link' : attachedFile.type,
         tags: splitTags,
         description: formData.description || `Study material shared for ${formData.subject} (${formData.semester}).`,
-        imageUrl: imageUrl,
-        pdfUrl: pdfUrl,
+        imageUrl: null,
+        pdfUrl: null,
         uploadedFile: attachedFile?.rawFile || null,
         downloads: 0,
         rating: 5.0,
@@ -194,7 +190,8 @@ export default function UploadModule({ currentUser, onUploadSuccess, onCancel })
         }
       };
 
-      // Trigger celebratory confetti
+      const savedResource = await createStoredResource(newResource);
+
       confetti({
         particleCount: 80,
         spread: 60,
@@ -202,8 +199,11 @@ export default function UploadModule({ currentUser, onUploadSuccess, onCancel })
       });
 
       setIsSubmitting(false);
-      onUploadSuccess(newResource);
-    }, 1200);
+      onUploadSuccess(savedResource);
+    } catch (error) {
+      setFileError(`Upload failed: ${error.message}`);
+      setIsSubmitting(false);
+    }
   };
 
   return (

@@ -1,5 +1,22 @@
 # React + Vite
 
+## Shared resource storage
+
+Resource files are stored in Supabase Storage and metadata in Supabase Postgres.
+The app subscribes to realtime updates, and previous uploads saved in this
+browser's IndexedDB are migrated after setup.
+
+1. Create a Supabase project and enable **Anonymous Sign-Ins** under Authentication.
+2. Run [`supabase/setup.sql`](./supabase/setup.sql) in the Supabase SQL Editor.
+3. Copy `.env.example` to `.env.local` and fill in the project URL and anon key
+   from **Project Settings → API**.
+4. Run `npm run dev` (restart the dev server after changing `.env.local`).
+
+The app's existing student/admin sign-in is a demo flow; Supabase anonymous auth
+provides the database identity. To grant moderation permissions, add the user's
+Supabase Auth UUID to `public.resource_admins` from the Supabase SQL Editor.
+Do not expose a Supabase service-role key in the client or `.env.local`.
+
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
 Currently, two official plugins are available:
