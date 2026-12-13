@@ -65,7 +65,7 @@ export default function ResourceCard({
 
   return (
     <div 
-      className="glass-card" 
+      className="glass-card resource-card"
       style={{
         padding: '24px',
         display: 'flex',
@@ -217,6 +217,7 @@ export default function ResourceCard({
         {/* PDF Document Preview Card — only for PDF uploads */}
         {resource.pdfUrl && (
           <div
+            className="pdf-preview-card"
             onClick={() => onView(resource)}
             style={{
               marginBottom: '14px',
@@ -234,7 +235,7 @@ export default function ResourceCard({
             title="Click to view full PDF online"
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
-              <div style={{
+              <div className="pdf-preview-icon" style={{
                 width: '36px',
                 height: '36px',
                 borderRadius: '8px',
@@ -251,15 +252,15 @@ export default function ResourceCard({
                 PDF
               </div>
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: '0.85rem', fontWeight: 600, color: '#f87171', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <div className="pdf-preview-filename" style={{ fontSize: '0.85rem', fontWeight: 600, color: '#f87171', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {resource.fileName}
                 </div>
-                <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                <div className="pdf-preview-meta" style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
                   Interactive PDF Document • {resource.fileSize}
                 </div>
               </div>
             </div>
-            <span style={{
+            <span className="pdf-preview-action" style={{
               fontSize: '0.75rem',
               fontWeight: 600,
               padding: '4px 10px',

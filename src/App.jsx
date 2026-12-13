@@ -530,7 +530,7 @@ ${divider}
       )}
 
       {/* TOP NAVIGATION BAR */}
-      <header style={{
+      <header className="site-header" style={{
         position: 'sticky',
         top: 0,
         zIndex: 50,
@@ -1044,17 +1044,17 @@ ${divider}
 
       {/* FOOTER */}
       <footer style={{
-        borderTop: '1px solid var(--border-subtle)',
-        background: 'rgba(11, 15, 25, 0.95)',
+        borderTop: '1px solid rgba(75, 48, 41, 0.16)',
+        background: '#6b463e',
         padding: '24px 28px',
         marginTop: 'auto',
         fontSize: '0.85rem',
-        color: 'var(--text-muted)'
+        color: '#fff3d3'
       }}>
         <div style={{ maxWidth: '1280px', margin: '0 auto', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <GraduationCap size={18} color="#818cf8" />
-            <span className="footer-brand" style={{ color: '#e2e8f0', fontWeight: 600 }}>UniShare Platform</span>
+            <GraduationCap size={18} color="#fff3d3" />
+            <span className="footer-brand" style={{ color: '#fff3d3', fontWeight: 600 }}>UniShare Platform</span>
             <span>— Peer-to-Peer Academic Resource Repository</span>
           </div>
 

@@ -163,7 +163,7 @@ export default function AuthModal({
       zIndex: 1100,
       padding: '20px'
     }}>
-      <div className="glass-panel animate-fade-in" style={{
+      <div className={`glass-panel animate-fade-in auth-modal-panel${currentUser ? ' auth-profile-panel' : ''}`} style={{
         maxWidth: '520px',
         width: '100%',
         padding: '32px',
@@ -193,7 +193,7 @@ export default function AuthModal({
 
         {/* If user is already logged in, show their profile view */}
         {currentUser ? (
-          <div>
+          <div className="auth-profile-content">
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '24px' }}>
               <div style={{
                 width: '64px',
@@ -215,12 +215,12 @@ export default function AuthModal({
                 {currentUser.name.charAt(0)}
               </div>
               <div>
-                <h3 style={{ fontSize: '1.4rem', color: '#fff' }}>{currentUser.name}</h3>
-                <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
+                <h3 className="auth-profile-name" style={{ fontSize: '1.4rem', color: '#fff' }}>{currentUser.name}</h3>
+                <p className="auth-profile-meta" style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
                   {currentUser.rollNo} • {currentUser.semester}
                 </p>
                 <span 
-                  className="badge" 
+                  className="badge auth-profile-badge"
                   style={{ 
                     marginTop: '6px',
                     background: currentUser.role === 'admin' ? 'rgba(239, 68, 68, 0.2)' : 'rgba(99, 102, 241, 0.2)',
@@ -233,7 +233,7 @@ export default function AuthModal({
               </div>
             </div>
 
-            <div style={{
+            <div className="auth-profile-details" style={{
               background: 'rgba(15, 23, 42, 0.6)',
               borderRadius: 'var(--radius-md)',
               padding: '16px',
@@ -244,36 +244,36 @@ export default function AuthModal({
               gap: '12px'
             }}>
               <div>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Department</span>
-                <p style={{ fontSize: '0.9rem', fontWeight: 600, color: '#e2e8f0' }}>{currentUser.department}</p>
+                <span className="auth-profile-label" style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Department</span>
+                <p className="auth-profile-value" style={{ fontSize: '0.9rem', fontWeight: 600, color: '#e2e8f0' }}>{currentUser.department}</p>
               </div>
               <div>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Reputation Points</span>
-                <p style={{ fontSize: '0.9rem', fontWeight: 600, color: '#f59e0b' }}>⭐ {currentUser.reputation || 0} pts</p>
+                <span className="auth-profile-label" style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Reputation Points</span>
+                <p className="auth-profile-value" style={{ fontSize: '0.9rem', fontWeight: 600, color: '#f59e0b' }}>⭐ {currentUser.reputation || 0} pts</p>
               </div>
               <div>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Role Access</span>
-                <p style={{ fontSize: '0.9rem', fontWeight: 600, color: currentUser.role === 'admin' ? '#f87171' : '#10b981' }}>
+                <span className="auth-profile-label" style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Role Access</span>
+                <p className="auth-profile-value" style={{ fontSize: '0.9rem', fontWeight: 600, color: currentUser.role === 'admin' ? '#f87171' : '#10b981' }}>
                   {currentUser.role === 'admin' ? 'Super Admin' : 'Student Peer'}
                 </p>
               </div>
               <div>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Account Email</span>
-                <p style={{ fontSize: '0.85rem', fontWeight: 500, color: '#94a3b8', wordBreak: 'break-all' }}>{currentUser.email}</p>
+                <span className="auth-profile-label" style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Account Email</span>
+                <p className="auth-profile-value" style={{ fontSize: '0.85rem', fontWeight: 500, color: '#94a3b8', wordBreak: 'break-all' }}>{currentUser.email}</p>
               </div>
             </div>
 
             <div style={{ display: 'flex', gap: '12px' }}>
               <button 
                 onClick={() => { onLogout(); onClose(); }} 
-                className="btn btn-secondary"
+                className="btn btn-secondary auth-profile-signout"
                 style={{ flex: 1, borderColor: '#ef4444', color: '#f87171' }}
               >
                 Sign Out
               </button>
               <button 
                 onClick={onClose} 
-                className="btn btn-primary"
+                className="btn btn-primary auth-profile-continue"
                 style={{ flex: 1 }}
               >
                 Continue Browsing
@@ -302,7 +302,7 @@ export default function AuthModal({
             )}
 
             {/* Mode Switcher Tabs */}
-            <div style={{
+            <div className="auth-mode-switcher" style={{
               display: 'flex',
               background: 'rgba(15, 23, 42, 0.6)',
               borderRadius: 'var(--radius-md)',
@@ -313,6 +313,8 @@ export default function AuthModal({
               <button
                 type="button"
                 onClick={() => setAuthMode('signin')}
+                className="auth-mode-tab"
+                aria-pressed={authMode === 'signin'}
                 style={{
                   flex: 1,
                   padding: '8px 12px',
@@ -331,6 +333,8 @@ export default function AuthModal({
               <button
                 type="button"
                 onClick={() => setAuthMode('signup')}
+                className="auth-mode-tab"
+                aria-pressed={authMode === 'signup'}
                 style={{
                   flex: 1,
                   padding: '8px 12px',
@@ -349,6 +353,8 @@ export default function AuthModal({
               <button
                 type="button"
                 onClick={() => setAuthMode('admin')}
+                className="auth-mode-tab"
+                aria-pressed={authMode === 'admin'}
                 style={{
                   flex: 1,
                   padding: '8px 12px',
@@ -395,17 +401,17 @@ export default function AuthModal({
 
                 {/* Quick 1-Click Admin Demo Access */}
                 <div style={{
-                  background: 'rgba(239, 68, 68, 0.08)',
+                  background: '#fff8e9',
                   padding: '12px 14px',
                   borderRadius: 'var(--radius-md)',
-                  border: '1px dashed rgba(239, 68, 68, 0.4)',
+                  border: '1px dashed #c9a98a',
                   marginBottom: '20px'
                 }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                    <span style={{ fontSize: '0.8rem', color: '#fca5a5', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '5px' }}>
+                    <span style={{ fontSize: '0.8rem', color: '#6b463e', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '5px' }}>
                       <Sparkles size={13} /> Demo Credentials:
                     </span>
-                    <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>Passkey: <code>admin123</code></span>
+                    <span style={{ fontSize: '0.74rem', color: '#63483f' }}>Passkey: <code>admin123</code></span>
                   </div>
                   <button 
                     type="button" 
@@ -413,9 +419,9 @@ export default function AuthModal({
                     className="btn btn-secondary"
                     style={{
                       width: '100%',
-                      background: 'rgba(239, 68, 68, 0.2)',
-                      borderColor: 'rgba(239, 68, 68, 0.4)',
-                      color: '#fca5a5',
+                      background: '#6b463e',
+                      borderColor: '#6b463e',
+                      color: '#fff3d3',
                       fontSize: '0.82rem',
                       padding: '8px'
                     }}

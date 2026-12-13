@@ -93,7 +93,7 @@ function MockTestEnvironment({ resource }) {
   const seconds = String(timeLeft % 60).padStart(2, '0');
 
   return (
-    <div style={{ maxWidth: '780px', margin: '0 auto' }}>
+    <div className="resource-viewer-mock-test" style={{ maxWidth: '780px', margin: '0 auto' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', alignItems: 'center', padding: '16px', borderRadius: 'var(--radius-lg)', background: 'rgba(245, 158, 11, 0.08)', border: '1px solid rgba(245, 158, 11, 0.28)', marginBottom: '20px' }}>
         <div>
           <div style={{ fontSize: '0.78rem', color: '#fbbf24', fontWeight: 700 }}>TEST IN PROGRESS</div>
@@ -232,7 +232,7 @@ export default function ResourceViewerModal({ resource, onClose, onDownload }) {
   };
 
   return (
-    <div style={{
+    <div className="resource-viewer-backdrop" style={{
       position: 'fixed',
       inset: 0,
       backgroundColor: 'rgba(5, 8, 16, 0.88)',
@@ -243,7 +243,7 @@ export default function ResourceViewerModal({ resource, onClose, onDownload }) {
       zIndex: 1200,
       padding: '20px'
     }}>
-      <div className="glass-panel animate-fade-in" style={{
+      <div className="glass-panel animate-fade-in resource-viewer-panel" style={{
         maxWidth: '1060px',
         width: '100%',
         height: '90vh',
@@ -256,7 +256,7 @@ export default function ResourceViewerModal({ resource, onClose, onDownload }) {
         overflow: 'hidden'
       }}>
         {/* TOP MODAL BAR */}
-        <div style={{
+        <div className="resource-viewer-header" style={{
           padding: '16px 24px',
           background: 'rgba(15, 23, 42, 0.95)',
           borderBottom: '1px solid var(--border-subtle)',
@@ -283,7 +283,7 @@ export default function ResourceViewerModal({ resource, onClose, onDownload }) {
             <div style={{ minWidth: 0 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span 
-                  className="badge badge-notes" 
+                  className="badge badge-notes resource-viewer-type-badge"
                   style={{ 
                     padding: '2px 8px', 
                     fontSize: '0.72rem',
@@ -294,11 +294,11 @@ export default function ResourceViewerModal({ resource, onClose, onDownload }) {
                 >
                   {resource.pdfUrl ? 'PDF Document' : resource.resourceType}
                 </span>
-                <span style={{ fontSize: '0.78rem', color: resource.pdfUrl ? '#f87171' : '#10b981', display: 'flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}>
+                <span className="resource-viewer-verification" style={{ fontSize: '0.78rem', color: resource.pdfUrl ? '#f87171' : '#10b981', display: 'flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}>
                   <ShieldCheck size={13} /> {resource.pdfUrl ? 'Interactive PDF Reader' : 'Online Reader Verified'}
                 </span>
               </div>
-              <h2 style={{
+              <h2 className="resource-viewer-title" style={{
                 fontSize: '1.18rem',
                 color: '#fff',
                 whiteSpace: 'nowrap',
@@ -361,9 +361,9 @@ export default function ResourceViewerModal({ resource, onClose, onDownload }) {
         </div>
 
         {/* MAIN READER BODY (2-Column: Chapter Navigator + Document Reader) */}
-        <div style={{ display: 'flex', flex: 1, minHeight: 0, overflow: 'hidden' }}>
+        <div className="resource-viewer-body" style={{ display: 'flex', flex: 1, minHeight: 0, overflow: 'hidden' }}>
           {/* Left Column: Chapters / Units Sidebar */}
-          <div style={{
+          <div className="resource-viewer-sidebar" style={{
             width: '280px',
             background: 'rgba(11, 15, 25, 0.7)',
             borderRight: '1px solid var(--border-subtle)',
@@ -385,6 +385,7 @@ export default function ResourceViewerModal({ resource, onClose, onDownload }) {
               {sections.map((sec, idx) => (
                 <div
                   key={idx}
+                  className={`resource-viewer-section${selectedSectionIdx === idx ? ' is-active' : ''}`}
                   onClick={() => setSelectedSectionIdx(idx)}
                   style={{
                     padding: '12px 14px',
@@ -396,7 +397,7 @@ export default function ResourceViewerModal({ resource, onClose, onDownload }) {
                     transition: 'all 0.15s ease'
                   }}
                 >
-                  <div style={{
+                  <div className="resource-viewer-section-heading" style={{
                     fontSize: '0.85rem',
                     fontWeight: 600,
                     color: selectedSectionIdx === idx ? '#818cf8' : '#e2e8f0',
@@ -405,7 +406,7 @@ export default function ResourceViewerModal({ resource, onClose, onDownload }) {
                   }}>
                     {sec.heading}
                   </div>
-                  <div style={{
+                  <div className="resource-viewer-section-summary" style={{
                     fontSize: '0.72rem',
                     color: 'var(--text-muted)',
                     whiteSpace: 'nowrap',
@@ -419,9 +420,9 @@ export default function ResourceViewerModal({ resource, onClose, onDownload }) {
             </div>
 
             {/* Author Attribution Card */}
-            <div style={{ padding: '14px', borderTop: '1px solid var(--border-subtle)', background: 'rgba(15, 23, 42, 0.4)' }}>
+            <div className="resource-viewer-author" style={{ padding: '14px', borderTop: '1px solid var(--border-subtle)', background: 'rgba(15, 23, 42, 0.4)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <div style={{
+                <div className="resource-viewer-author-avatar" style={{
                   width: '28px',
                   height: '28px',
                   borderRadius: '50%',
@@ -444,9 +445,9 @@ export default function ResourceViewerModal({ resource, onClose, onDownload }) {
           </div>
 
           {/* Right Column: Full Interactive Online Study Sheet */}
-          <div style={{ flex: 1, overflowY: 'auto', padding: '32px 40px', background: 'rgba(11, 15, 25, 0.4)' }}>
+          <div className="resource-viewer-content" style={{ flex: 1, overflowY: 'auto', padding: '32px 40px', background: 'rgba(11, 15, 25, 0.4)' }}>
             {/* Header info */}
-            <div style={{
+            <div className="resource-viewer-content-heading" style={{
               display: 'flex',
               flexWrap: 'wrap',
               alignItems: 'center',
@@ -476,7 +477,7 @@ export default function ResourceViewerModal({ resource, onClose, onDownload }) {
             </div>
 
             {/* Quick Summary Pill */}
-            <div style={{
+            <div className="resource-viewer-summary" style={{
               padding: '14px 18px',
               borderRadius: 'var(--radius-md)',
               background: 'rgba(99, 102, 241, 0.08)',
@@ -500,7 +501,7 @@ export default function ResourceViewerModal({ resource, onClose, onDownload }) {
             ) : resource.imageUrl ? (
               <div style={{ marginBottom: '24px' }}>
                 {/* Full image display */}
-                <div style={{
+                <div className="resource-viewer-image-frame" style={{
                   background: '#07090f',
                   borderRadius: 'var(--radius-lg)',
                   border: '1px solid rgba(99, 102, 241, 0.3)',
@@ -534,7 +535,7 @@ export default function ResourceViewerModal({ resource, onClose, onDownload }) {
                 </div>
 
                 {/* Image actions bar */}
-                <div style={{
+                <div className="resource-viewer-image-actions" style={{
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
@@ -569,7 +570,7 @@ export default function ResourceViewerModal({ resource, onClose, onDownload }) {
 
                 {/* Description below image */}
                 {currentSection.content && (
-                  <div style={{
+                  <div className="resource-viewer-image-description" style={{
                     marginTop: '20px',
                     background: '#0d1322',
                     borderRadius: 'var(--radius-md)',
@@ -589,7 +590,7 @@ export default function ResourceViewerModal({ resource, onClose, onDownload }) {
               /* PDF Interactive Online Reader */
               <div style={{ marginBottom: '24px' }}>
                 {/* PDF Toolbar */}
-                <div style={{
+                <div className="resource-viewer-pdf-toolbar" style={{
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
@@ -643,7 +644,7 @@ export default function ResourceViewerModal({ resource, onClose, onDownload }) {
                 </div>
 
                 {/* PDF Viewport iframe */}
-                <div style={{
+                <div className="resource-viewer-pdf-frame" style={{
                   background: '#1e293b',
                   borderRadius: 'var(--radius-lg)',
                   border: '1px solid rgba(239, 68, 68, 0.3)',
@@ -663,7 +664,7 @@ export default function ResourceViewerModal({ resource, onClose, onDownload }) {
 
                 {/* Description below PDF */}
                 {currentSection.content && (
-                  <div style={{
+                  <div className="resource-viewer-pdf-description" style={{
                     marginTop: '20px',
                     background: '#0d1322',
                     borderRadius: 'var(--radius-md)',
@@ -681,7 +682,7 @@ export default function ResourceViewerModal({ resource, onClose, onDownload }) {
               </div>
             ) : (
               /* Text / Code Content Canvas */
-              <div style={{
+              <div className="resource-viewer-text-content" style={{
                 background: '#0d1322',
                 borderRadius: 'var(--radius-lg)',
                 padding: '24px',
@@ -733,7 +734,7 @@ export default function ResourceViewerModal({ resource, onClose, onDownload }) {
             )}
 
             {/* Tags footer */}
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '24px' }}>
+            <div className="resource-viewer-tags" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '24px' }}>
               {resource.tags && resource.tags.map((tag, i) => (
                 <span key={i} className="badge badge-syllabus">
                   #{tag}
@@ -744,7 +745,7 @@ export default function ResourceViewerModal({ resource, onClose, onDownload }) {
         </div>
 
         {/* BOTTOM STATUS FOOTER */}
-        <div style={{
+        <div className="resource-viewer-footer" style={{
           padding: '12px 24px',
           background: 'rgba(15, 23, 42, 0.95)',
           borderTop: '1px solid var(--border-subtle)',

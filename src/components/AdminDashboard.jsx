@@ -104,9 +104,9 @@ export default function AdminDashboard({
   });
 
   return (
-    <div className="animate-fade-in" style={{ paddingBottom: '60px' }}>
+    <div className="animate-fade-in admin-dashboard" style={{ paddingBottom: '60px' }}>
       {/* Top Admin Header Banner */}
-      <div style={{
+      <div className="admin-dashboard-banner" style={{
         borderRadius: 'var(--radius-xl)',
         background: 'linear-gradient(135deg, rgba(30, 27, 75, 0.95) 0%, rgba(15, 23, 42, 0.98) 100%)',
         border: '1px solid rgba(239, 68, 68, 0.35)',
@@ -133,7 +133,7 @@ export default function AdminDashboard({
           </div>
 
           <div style={{ display: 'flex', gap: '12px' }}>
-            <span style={{
+            <span className="admin-office-badge" style={{
               padding: '8px 16px',
               borderRadius: 'var(--radius-md)',
               background: 'rgba(255, 255, 255, 0.05)',
@@ -156,38 +156,38 @@ export default function AdminDashboard({
           gap: '16px',
           marginTop: '28px'
         }}>
-          <div className="glass-card" style={{ padding: '18px', background: 'rgba(15, 23, 42, 0.6)' }}>
-            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Total Resources</div>
+          <div className="glass-card admin-stat-card" style={{ padding: '18px', background: 'rgba(15, 23, 42, 0.6)' }}>
+            <div className="admin-stat-label" style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Total Resources</div>
             <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#fff', marginTop: '4px' }}>
               {resources.length}
             </div>
-            <div style={{ fontSize: '0.75rem', color: '#38bdf8', marginTop: '2px' }}>Across all semesters</div>
+            <div className="admin-stat-label" style={{ fontSize: '0.75rem', color: '#38bdf8', marginTop: '2px' }}>Across all semesters</div>
           </div>
 
-          <div className="glass-card" style={{ padding: '18px', background: 'rgba(15, 23, 42, 0.6)' }}>
-            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Reported Resources</div>
+          <div className="glass-card admin-stat-card" style={{ padding: '18px', background: 'rgba(15, 23, 42, 0.6)' }}>
+            <div className="admin-stat-label" style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Reported Resources</div>
             <div style={{ fontSize: '1.6rem', fontWeight: 800, color: reportedResources.length > 0 ? '#ef4444' : '#10b981', marginTop: '4px' }}>
               {reportedResources.length}
             </div>
-            <div style={{ fontSize: '0.75rem', color: reportedResources.length > 0 ? '#f87171' : '#34d399', marginTop: '2px' }}>
+            <div className="admin-stat-label" style={{ fontSize: '0.75rem', color: reportedResources.length > 0 ? '#f87171' : '#34d399', marginTop: '2px' }}>
               {reportedResources.length > 0 ? 'Requires immediate action' : 'Zero violations pending'}
             </div>
           </div>
 
-          <div className="glass-card" style={{ padding: '18px', background: 'rgba(15, 23, 42, 0.6)' }}>
-            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Total Peer Downloads</div>
+          <div className="glass-card admin-stat-card" style={{ padding: '18px', background: 'rgba(15, 23, 42, 0.6)' }}>
+            <div className="admin-stat-label" style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Total Peer Downloads</div>
             <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#fff', marginTop: '4px' }}>
               {totalDownloads}
             </div>
-            <div style={{ fontSize: '0.75rem', color: '#a78bfa', marginTop: '2px' }}>Campus-wide bandwidth</div>
+            <div className="admin-stat-label" style={{ fontSize: '0.75rem', color: '#a78bfa', marginTop: '2px' }}>Campus-wide bandwidth</div>
           </div>
 
-          <div className="glass-card" style={{ padding: '18px', background: 'rgba(15, 23, 42, 0.6)' }}>
-            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Featured Materials</div>
+          <div className="glass-card admin-stat-card" style={{ padding: '18px', background: 'rgba(15, 23, 42, 0.6)' }}>
+            <div className="admin-stat-label" style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Featured Materials</div>
             <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#f59e0b', marginTop: '4px' }}>
               {topRankedCount}
             </div>
-            <div style={{ fontSize: '0.75rem', color: '#fbbf24', marginTop: '2px' }}>Branch topper notes</div>
+            <div className="admin-stat-label" style={{ fontSize: '0.75rem', color: '#fbbf24', marginTop: '2px' }}>Branch topper notes</div>
           </div>
         </div>
       </div>
@@ -376,7 +376,7 @@ export default function AdminDashboard({
 
           {/* Resources Table */}
           <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.85rem' }}>
+            <table className="admin-resource-table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.85rem' }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border-subtle)', color: 'var(--text-muted)' }}>
                   <th style={{ padding: '12px 16px' }}>Resource Title & Course</th>
@@ -400,10 +400,10 @@ export default function AdminDashboard({
                     onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
                   >
                     <td style={{ padding: '14px 16px', maxWidth: '300px' }}>
-                      <div style={{ fontWeight: 600, color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      <div className="admin-resource-title" style={{ fontWeight: 600, color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                         {res.title}
                       </div>
-                      <div style={{ fontSize: '0.74rem', color: '#38bdf8', marginTop: '2px' }}>
+                      <div className="admin-resource-course" style={{ fontSize: '0.74rem', color: '#38bdf8', marginTop: '2px' }}>
                         {res.subject} • {res.department} ({res.semester})
                       </div>
                     </td>
@@ -415,7 +415,7 @@ export default function AdminDashboard({
                     </td>
 
                     <td style={{ padding: '14px 16px' }}>
-                      <div style={{ color: '#e2e8f0', fontWeight: 500 }}>{res.author.name}</div>
+                      <div className="admin-resource-uploader" style={{ color: '#e2e8f0', fontWeight: 500 }}>{res.author.name}</div>
                       <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{res.author.rollNo}</div>
                     </td>
 

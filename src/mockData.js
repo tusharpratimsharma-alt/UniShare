@@ -1,3 +1,5 @@
+const bundledResourceUrl = (fileName) => `${import.meta.env.BASE_URL}resources/${fileName}`;
+
 export const initialResources = [
   {
     id: "res-1",
@@ -480,8 +482,8 @@ Decomposition into BCNF: R1(B, D) and R2(A, B, C, E). Lossless and verified.`
     fileName: "Oscillation and Waves.pdf",
     fileSize: "797 KB",
     fileType: "pdf",
-    fileUrl: "/resources/oscillation-and-waves.pdf",
-    pdfUrl: "/resources/oscillation-and-waves.pdf",
+    fileUrl: bundledResourceUrl("oscillation-and-waves.pdf"),
+    pdfUrl: bundledResourceUrl("oscillation-and-waves.pdf"),
     tags: ["Physics", "Waves", "Oscillations", "B.Tech", "Semester 1", "CSE"],
     description: "Physics notes on waves and oscillations for B.Tech first-semester Computer Science and Engineering students.",
     downloads: 0,
@@ -520,8 +522,8 @@ Decomposition into BCNF: R1(B, D) and R2(A, B, C, E). Lossless and verified.`
     fileName: "Sequence and Series.pdf",
     fileSize: "659 KB",
     fileType: "pdf",
-    fileUrl: "/resources/sequence-and-series.pdf",
-    pdfUrl: "/resources/sequence-and-series.pdf",
+    fileUrl: bundledResourceUrl("sequence-and-series.pdf"),
+    pdfUrl: bundledResourceUrl("sequence-and-series.pdf"),
     tags: ["Mathematics", "Sequence", "Series", "B.Tech", "Semester 1", "CSE"],
     description: "Mathematics I notes on sequences and series for B.Tech first-semester Computer Science and Engineering students.",
     downloads: 0,
@@ -560,8 +562,8 @@ Decomposition into BCNF: R1(B, D) and R2(A, B, C, E). Lossless and verified.`
     fileName: "Module 4 Biomolecules SoE.pdf",
     fileSize: "4.9 MB",
     fileType: "pdf",
-    fileUrl: "/resources/biomolecules.pdf",
-    pdfUrl: "/resources/biomolecules.pdf",
+    fileUrl: bundledResourceUrl("biomolecules.pdf"),
+    pdfUrl: bundledResourceUrl("biomolecules.pdf"),
     tags: ["Biology", "Biomolecules", "B.Tech", "Semester 1", "CSE"],
     description: "First-semester Biology notes on biomolecules for B.Tech Computer Science and Engineering students.",
     downloads: 0,

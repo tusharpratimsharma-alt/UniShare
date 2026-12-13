@@ -24,7 +24,7 @@ export default function DashboardHero({
   return (
     <div style={{ marginBottom: '40px' }}>
       {/* Top Banner */}
-      <div className="hero-banner" style={{
+      <div className="hero-banner dashboard-hero" style={{
         position: 'relative',
         borderRadius: '16px',
         background: '#111827',
@@ -79,7 +79,7 @@ export default function DashboardHero({
               </div>
               <div>
                 <div style={{ fontWeight: 700, fontSize: '1.2rem', color: '#fff' }}>{totalResources}+</div>
-                <div style={{ fontSize: '0.8rem', color: '#94a3b8' }}>Verified Study Sets</div>
+                <div className="dashboard-stat-label" style={{ fontSize: '0.8rem', color: '#94a3b8' }}>Verified Study Sets</div>
               </div>
             </div>
 
@@ -89,7 +89,7 @@ export default function DashboardHero({
               </div>
               <div>
                 <div style={{ fontWeight: 700, fontSize: '1.2rem', color: '#fff' }}>{totalDownloads}+</div>
-                <div style={{ fontSize: '0.8rem', color: '#94a3b8' }}>Peer Downloads</div>
+                <div className="dashboard-stat-label" style={{ fontSize: '0.8rem', color: '#94a3b8' }}>Peer Downloads</div>
               </div>
             </div>
 
@@ -99,7 +99,7 @@ export default function DashboardHero({
               </div>
               <div>
                 <div style={{ fontWeight: 700, fontSize: '1.2rem', color: '#fff' }}>4.8 / 5.0</div>
-                <div style={{ fontSize: '0.8rem', color: '#94a3b8' }}>Peer Quality Score</div>
+                <div className="dashboard-stat-label" style={{ fontSize: '0.8rem', color: '#94a3b8' }}>Peer Quality Score</div>
               </div>
             </div>
           </div>
@@ -143,16 +143,16 @@ export default function DashboardHero({
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-              <h3 style={{ fontSize: '1.35rem' }}>Browse Repository</h3>
+              <h3 className="dashboard-action-title" style={{ fontSize: '1.35rem' }}>Browse Repository</h3>
               <ArrowRight size={20} color="#38bdf8" />
             </div>
 
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', marginBottom: '18px' }}>
+            <p className="dashboard-action-description" style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', marginBottom: '18px' }}>
               Explore semester-wise notes, curated PYQ question banks, exam blueprints, and video playlists filtered by your branch.
             </p>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#38bdf8', fontWeight: 600, fontSize: '0.88rem' }}>
-              <span>Search {totalResources} academic files</span>
+              <span className="dashboard-action-link">Search {totalResources} academic files</span>
               <ArrowRight size={15} />
             </div>
           </div>
@@ -192,16 +192,16 @@ export default function DashboardHero({
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-              <h3 style={{ fontSize: '1.35rem' }}>Upload Study Resource</h3>
+              <h3 className="dashboard-action-title" style={{ fontSize: '1.35rem' }}>Upload Study Resource</h3>
               <ArrowRight size={20} color="#818cf8" />
             </div>
 
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', marginBottom: '18px' }}>
+            <p className="dashboard-action-description" style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', marginBottom: '18px' }}>
               Share your handwritten summaries, midsem/endsem solutions, or mock practice papers to earn campus reputation points.
             </p>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#818cf8', fontWeight: 600, fontSize: '0.88rem' }}>
-              <span>Contribute a document</span>
+              <span className="dashboard-action-link">Contribute a document</span>
               <ArrowRight size={15} />
             </div>
           </div>
