@@ -1390,11 +1390,6 @@ h6 {
     font-size: 2.7rem !important;
   }
 
-  .public-home .btn[aria-pressed="true"] {
-    color: #fffaf0 !important;
-    background: var(--primary) !important;
-    border-color: var(--primary) !important;
-  }
 }
 
 @media (max-width: 760px) {
@@ -1853,4 +1848,40 @@ html[data-theme] .browse-view .resource-type-tabs .btn[style*="99, 102, 241"] {
 .auth-profile-continue {
   color: #fff3d3 !important;
   background: #6b463e !important;
+}
+
+.active-filter-chip {
+  color: #fff3d3 !important;
+  background: #6b463e !important;
+  border-color: #6b463e !important;
+}
+
+.active-filter-chip > span {
+  color: #fff3d3 !important;
+}
+
+.active-filter-chip > span:hover {
+  color: #f0d7a4 !important;
+}
+
+select.form-control {
+  color-scheme: light;
+  color: #4b3029 !important;
+  background-color: #fffdf7 !important;
+  border-color: #d7c9b3;
+}
+
+select.form-control:focus {
+  border-color: #6b463e !important;
+  box-shadow: 0 0 0 3px rgba(107, 70, 62, 0.16) !important;
+}
+
+select.form-control option {
+  color: #4b3029 !important;
+  background-color: #fffdf7 !important;
+}
+
+select.form-control option:checked {
+  color: #fff3d3 !important;
+  background-color: #6b463e !important;
 }

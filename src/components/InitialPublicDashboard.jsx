@@ -119,9 +119,9 @@ export default function InitialPublicDashboard({
                 aria-pressed={isActive}
                 style={{
                   padding: '7px 12px',
-                  borderColor: isActive ? '#818cf8' : 'var(--border-subtle)',
-                  background: isActive ? 'rgba(99, 102, 241, 0.18)' : 'var(--bg-card)',
-                  color: isActive ? '#c7d2fe' : 'var(--text-secondary)'
+                  borderColor: isActive ? '#6b463e' : '#d7c9b3',
+                  background: isActive ? '#6b463e' : '#fffdf7',
+                  color: isActive ? '#fff3d3' : '#4b3029'
                 }}
               >
                 {category.label}

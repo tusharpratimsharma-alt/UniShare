@@ -32,6 +32,7 @@ import AuthModal from './components/AuthModal';
 import AdminDashboard from './components/AdminDashboard';
 import InitialPublicDashboard from './components/InitialPublicDashboard';
 import NotificationsPage from './components/NotificationsPage';
+import { initialNotifications } from './notificationData';
 import {
   deleteStoredResource,
   loadLegacyStoredResources,
@@ -110,6 +111,8 @@ export default function App() {
   // Navigation: 'dashboard' | 'browse' | 'upload' | 'admin'
   const [currentView, setCurrentView] = useState('dashboard');
   const [isNavbarMenuOpen, setIsNavbarMenuOpen] = useState(false);
+  const [notifications, setNotifications] = useState(initialNotifications);
+  const unreadNotificationCount = notifications.filter(item => item.unread).length;
   
   // Authentication state — starts as null by default so user must log in or sign up
   const [currentUser, setCurrentUser] = useState(null);
@@ -117,6 +120,14 @@ export default function App() {
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [authInitialMode, setAuthInitialMode] = useState('signin');
   const [authPrompt, setAuthPrompt] = useState(null);
+
+  const handleMarkNotificationRead = (id) => {
+    setNotifications(items => items.map(item => item.id === id ? { ...item, unread: false } : item));
+  };
+
+  const handleMarkAllNotificationsRead = () => {
+    setNotifications(items => items.map(item => ({ ...item, unread: false })));
+  };
 
   const [viewingResourceId, setViewingResourceId] = useState(null);
   const viewingResource = useMemo(() => {
@@ -580,7 +591,11 @@ ${divider}
                 </button>
                 <button type="button" onClick={() => { setCurrentView('notifications'); setIsNavbarMenuOpen(false); }} className="btn btn-ghost" style={{ justifyContent: 'flex-start', background: currentView === 'notifications' ? 'rgba(99, 102, 241, 0.15)' : 'transparent' }}>
                   <Bell size={16} /> Notifications
-                  <span style={{ marginLeft: 'auto', minWidth: '18px', height: '18px', borderRadius: '50%', background: '#ef4444', color: '#fff', fontSize: '0.68rem', fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>2</span>
+                  {unreadNotificationCount > 0 && (
+                    <span style={{ marginLeft: 'auto', minWidth: '18px', height: '18px', padding: '0 5px', borderRadius: '999px', background: '#ef4444', color: '#fff', fontSize: '0.68rem', fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+                      {unreadNotificationCount}
+                    </span>
+                  )}
                 </button>
                 <button type="button" onClick={() => { handleUploadNav(); setIsNavbarMenuOpen(false); }} className="btn btn-primary" style={{ justifyContent: 'flex-start' }}>
                   <Upload size={16} /> Upload Resource
@@ -943,25 +958,25 @@ ${divider}
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center', marginBottom: '16px' }}>
                     <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>Active Filters:</span>
                     {filters.department !== 'All' && (
-                      <span className="badge badge-notes">
+                      <span className="badge badge-notes active-filter-chip">
                         Dept: {filters.department} 
                         <span onClick={() => handleFilterChange('department', 'All')} style={{ cursor: 'pointer', marginLeft: '4px' }}>&times;</span>
                       </span>
                     )}
                     {filters.semester !== 'All' && (
-                      <span className="badge badge-pyq">
+                      <span className="badge badge-pyq active-filter-chip">
                         {filters.semester}
                         <span onClick={() => handleFilterChange('semester', 'All')} style={{ cursor: 'pointer', marginLeft: '4px' }}>&times;</span>
                       </span>
                     )}
                     {filters.resourceType !== 'All' && (
-                      <span className="badge badge-syllabus">
+                      <span className="badge badge-syllabus active-filter-chip">
                         {filters.resourceType}
                         <span onClick={() => handleFilterChange('resourceType', 'All')} style={{ cursor: 'pointer', marginLeft: '4px' }}>&times;</span>
                       </span>
                     )}
                     {filters.subject && (
-                      <span className="badge badge-mock">
+                      <span className="badge badge-mock active-filter-chip">
                         Subject: "{filters.subject}"
                         <span onClick={() => handleFilterChange('subject', '')} style={{ cursor: 'pointer', marginLeft: '4px' }}>&times;</span>
                       </span>
@@ -1021,7 +1036,13 @@ ${divider}
         )}
 
         {/* VIEW 4: NOTIFICATIONS */}
-        {currentView === 'notifications' && <NotificationsPage />}
+        {currentView === 'notifications' && (
+          <NotificationsPage
+            notifications={notifications}
+            onMarkRead={handleMarkNotificationRead}
+            onMarkAllRead={handleMarkAllNotificationsRead}
+          />
+        )}
 
         {/* VIEW 7: ADMIN DASHBOARD */}
         {currentView === 'admin' && (

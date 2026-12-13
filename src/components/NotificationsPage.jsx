@@ -1,19 +1,8 @@
-import React, { useState } from 'react';
-import { Bell, CheckCheck, Upload, MessageSquare, Award } from 'lucide-react';
+import React from 'react';
+import { Bell, CheckCheck } from 'lucide-react';
 
-const initialNotifications = [
-  { id: 1, type: 'resource', title: 'New resource in Data Structures', text: 'Sneha Patel uploaded “Graph Algorithms Quick Revision”.', time: '1 hour ago', unread: true, icon: Upload, color: '#818cf8' },
-  { id: 2, type: 'comment', title: 'New reply on your upload', text: 'Rohan replied to your Operating Systems notes.', time: '3 hours ago', unread: true, icon: MessageSquare, color: '#22d3ee' },
-  { id: 3, type: 'achievement', title: 'Reputation milestone reached', text: 'You earned 30 reputation points for helping peers.', time: 'Yesterday', unread: false, icon: Award, color: '#fbbf24' },
-  { id: 4, type: 'system', title: 'Submission status updated', text: 'Your Software Engineering case study was marked as submitted.', time: '2 days ago', unread: false, icon: CheckCheck, color: '#34d399' }
-];
-
-export default function NotificationsPage() {
-  const [notifications, setNotifications] = useState(initialNotifications);
+export default function NotificationsPage({ notifications, onMarkRead, onMarkAllRead }) {
   const unreadCount = notifications.filter(item => item.unread).length;
-
-  const markAllRead = () => setNotifications(items => items.map(item => ({ ...item, unread: false })));
-  const markRead = (id) => setNotifications(items => items.map(item => item.id === id ? { ...item, unread: false } : item));
 
   return (
     <div className="animate-fade-in" style={{ maxWidth: '900px', margin: '0 auto', paddingBottom: '40px' }}>
@@ -25,9 +14,13 @@ export default function NotificationsPage() {
               <span style={{ fontSize: '0.78rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Activity Center</span>
             </div>
             <h1 style={{ fontSize: '2rem' }}>Notifications</h1>
-            <p style={{ color: 'var(--text-secondary)', marginTop: '6px' }}>{unreadCount > 0 ? `${unreadCount} unread updates` : 'You are all caught up'}</p>
+            <p style={{ color: 'var(--text-secondary)', marginTop: '6px' }}>
+              {unreadCount > 0
+                ? `${unreadCount} unread update${unreadCount === 1 ? '' : 's'}`
+                : 'You are all caught up'}
+            </p>
           </div>
-          <button type="button" className="btn btn-secondary" onClick={markAllRead} disabled={unreadCount === 0}>
+          <button type="button" className="btn btn-secondary" onClick={onMarkAllRead} disabled={unreadCount === 0}>
             <CheckCheck size={16} /> Mark all as read
           </button>
         </div>
@@ -37,7 +30,7 @@ export default function NotificationsPage() {
         {notifications.map(item => {
           const Icon = item.icon;
           return (
-            <button key={item.id} type="button" onClick={() => markRead(item.id)} className="glass-card" style={{
+            <button key={item.id} type="button" onClick={() => onMarkRead(item.id)} className="glass-card" style={{
               width: '100%', border: '1px solid var(--border-subtle)', color: 'inherit', textAlign: 'left',
               padding: '18px', cursor: 'pointer', display: 'flex', gap: '14px', alignItems: 'flex-start',
               background: item.unread ? 'rgba(99, 102, 241, 0.09)' : 'var(--bg-card)',
