@@ -31,7 +31,6 @@ import ResourceViewerModal from './components/ResourceViewerModal';
 import AuthModal from './components/AuthModal';
 import AdminDashboard from './components/AdminDashboard';
 import InitialPublicDashboard from './components/InitialPublicDashboard';
-import ThemeSwitcher from './components/ThemeSwitcher';
 import NotificationsPage from './components/NotificationsPage';
 import {
   deleteStoredResource,
@@ -694,8 +693,6 @@ ${divider}
               </div>
             )}
 
-            {/* Top Corner Theme Switcher (Dark, White, Default) */}
-            <ThemeSwitcher showToast={showToast} />
           </div>
         </div>
       </header>
